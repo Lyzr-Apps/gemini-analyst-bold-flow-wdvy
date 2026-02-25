@@ -1,0 +1,24 @@
+{
+  "agents": {
+    "data_operations_coordinator": {
+      "agent_id": "699ec88de3d7ae747747a479",
+      "name": "Data Operations Coordinator",
+      "type": "manager"
+    },
+    "code_generation_agent": {
+      "agent_id": "699ec87a63b93379f288d3a5",
+      "name": "Code Generation Agent",
+      "type": "sub-agent"
+    },
+    "data_advisor_agent": {
+      "agent_id": "699ec87a63b93379f288d3a7",
+      "name": "Data Advisor Agent",
+      "type": "sub-agent"
+    },
+    "lineage_audit_agent": {
+      "agent_id": "699ec89fafef20336d8bcafe",
+      "name": "Lineage & Audit Agent",
+      "type": "independent"
+    }
+  }
+}

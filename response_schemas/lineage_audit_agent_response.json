@@ -1,0 +1,20 @@
+{
+  "agent_name": "Lineage & Audit Agent",
+  "agent_id": "699ec89fafef20336d8bcafe",
+  "description": "Reviews transformation history and generates structured data lineage DAG (Mermaid.js format) and audit summary.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "mermaid_diagram": "string",
+    "audit_entries": "string",
+    "summary": "string",
+    "data_flow_description": "string"
+  },
+  "example_response": {
+    "mermaid_diagram": "Complete Mermaid.js flowchart code for the data lineage DAG",
+    "audit_entries": "JSON array string of audit entries with timestamp, instruction, code_snippet, result, status",
+    "summary": "Overall summary with total steps, success rate, data shape changes",
+    "data_flow_description": "Human-readable description of the complete data flow"
+  }
+}

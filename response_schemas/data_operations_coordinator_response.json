@@ -1,0 +1,24 @@
+{
+  "agent_name": "Data Operations Coordinator",
+  "agent_id": "699ec88de3d7ae747747a479",
+  "description": "Coordinates code generation and data advisory sub-agents; receives user instructions + schema metadata, routes to appropriate sub-agents, aggregates generated code and suggestions into a unified response.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "code": "string",
+    "language": "string",
+    "code_explanation": "string",
+    "suggestions": "string",
+    "data_quality_note": "string",
+    "next_steps": "string"
+  },
+  "example_response": {
+    "code": "Generated Python or SQL code from Code Generation Agent",
+    "language": "python or sql",
+    "code_explanation": "Explanation of the generated code",
+    "suggestions": "Data advisory suggestions as JSON string",
+    "data_quality_note": "Brief data quality observation",
+    "next_steps": "Recommended next steps for the user"
+  }
+}

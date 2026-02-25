@@ -1,0 +1,26 @@
+{
+  "agent_name": "Data Advisor Agent",
+  "agent_id": "699ec87a63b93379f288d3a7",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "DataAdvisorResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "cleaning_suggestions": {"type": "string", "description": "JSON array string of data cleaning suggestions with priority and description"},
+          "visualization_suggestions": {"type": "string", "description": "JSON array string of visualization recommendations with chart type and columns"},
+          "transformation_suggestions": {"type": "string", "description": "JSON array string of transformation/aggregation suggestions"},
+          "data_quality_summary": {"type": "string", "description": "Overall data quality assessment"},
+          "priority_action": {"type": "string", "description": "The single most important action to take first"}
+        },
+        "required": ["cleaning_suggestions", "visualization_suggestions", "transformation_suggestions", "data_quality_summary", "priority_action"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

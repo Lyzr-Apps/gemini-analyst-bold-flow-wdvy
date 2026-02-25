@@ -1,0 +1,26 @@
+{
+  "agent_name": "Code Generation Agent",
+  "agent_id": "699ec87a63b93379f288d3a5",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "CodeGenerationResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string", "description": "The generated Python or SQL code"},
+          "language": {"type": "string", "description": "python or sql"},
+          "explanation": {"type": "string", "description": "Brief explanation of what the code does"},
+          "assumptions": {"type": "string", "description": "Any assumptions made about the data or instruction"},
+          "warnings": {"type": "string", "description": "Any warnings about potential issues"}
+        },
+        "required": ["code", "language", "explanation", "assumptions", "warnings"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

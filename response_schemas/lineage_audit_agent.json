@@ -1,0 +1,25 @@
+{
+  "agent_name": "Lineage & Audit Agent",
+  "agent_id": "699ec89fafef20336d8bcafe",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "LineageAuditResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "mermaid_diagram": {"type": "string", "description": "Complete Mermaid.js flowchart code for the data lineage DAG"},
+          "audit_entries": {"type": "string", "description": "JSON array string of audit entries with timestamp, instruction, code_snippet, result, status"},
+          "summary": {"type": "string", "description": "Overall summary with total steps, success rate, data shape changes"},
+          "data_flow_description": {"type": "string", "description": "Human-readable description of the complete data flow"}
+        },
+        "required": ["mermaid_diagram", "audit_entries", "summary", "data_flow_description"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

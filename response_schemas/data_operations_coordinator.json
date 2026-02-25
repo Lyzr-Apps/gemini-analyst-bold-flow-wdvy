@@ -1,0 +1,27 @@
+{
+  "agent_name": "Data Operations Coordinator",
+  "agent_id": "699ec88de3d7ae747747a479",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "DataOperationsResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string", "description": "Generated Python or SQL code from Code Generation Agent"},
+          "language": {"type": "string", "description": "python or sql"},
+          "code_explanation": {"type": "string", "description": "Explanation of the generated code"},
+          "suggestions": {"type": "string", "description": "Data advisory suggestions as JSON string"},
+          "data_quality_note": {"type": "string", "description": "Brief data quality observation"},
+          "next_steps": {"type": "string", "description": "Recommended next steps for the user"}
+        },
+        "required": ["code", "language", "code_explanation", "suggestions", "data_quality_note", "next_steps"],
+        "additionalProperties": false
+      }
+    }
+  }
+}
