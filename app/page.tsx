@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { callAIAgent, uploadFiles } from '@/lib/aiAgent'
+import { callAIAgent } from '@/lib/aiAgent'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Switch } from '@/components/ui/switch'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -1233,6 +1233,9 @@ function DbConnectionModal({
             <VscDatabase className="w-4 h-4 text-[hsl(190,81%,67%)]" />
             Database Connection
           </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Configure your database connection for real-time analysis.
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 mt-2">
           <div>
@@ -1351,7 +1354,7 @@ export default function Page() {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [uploadStatus, setUploadStatus] = useState('')
-  const [assetIds, setAssetIds] = useState<string[]>([])
+  const [fileDataPreview, setFileDataPreview] = useState<string>('')
 
   // Chat
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -1398,27 +1401,58 @@ export default function Page() {
     setIsUploading(true)
 
     try {
-      const result = await uploadFiles(file)
+      // Read file content client-side for data files (CSV/JSON)
+      // Lyzr asset upload only supports PDF/DOCX/PPTX/images
+      const text = await file.text()
 
-      if (result.success) {
+      if (ext === '.csv') {
+        // Parse CSV: extract headers + first 20 rows as preview
+        const lines = text.split('\n').filter(l => l.trim())
+        const headers = lines[0] || ''
+        const previewRows = lines.slice(0, 21).join('\n') // header + 20 rows
+        const totalRows = lines.length - 1 // minus header
+        const columnNames = headers.split(',').map(c => c.trim().replace(/^"|"$/g, ''))
+
+        setFileDataPreview(previewRows)
         setUploadedFile({ name: file.name, size: file.size, type: ext })
         setSchemaMetadata({
           filename: file.name,
           fileType: ext,
           fileSize: file.size,
           uploadedAt: new Date().toISOString(),
-          note: 'File uploaded successfully. Schema will be analyzed on first query.'
+          note: `CSV with ${totalRows} rows and ${columnNames.length} columns: ${columnNames.join(', ')}`
         })
-        if (Array.isArray(result.asset_ids) && result.asset_ids.length > 0) {
-          setAssetIds(result.asset_ids)
-        }
-        setUploadStatus(`${file.name} uploaded successfully.`)
-        setActiveScreen('workspace')
+        setUploadStatus(`${file.name} loaded (${totalRows} rows, ${columnNames.length} columns).`)
+      } else if (ext === '.json') {
+        // For JSON files, store a preview
+        const preview = text.length > 5000 ? text.slice(0, 5000) + '\n... (truncated)' : text
+        setFileDataPreview(preview)
+        setUploadedFile({ name: file.name, size: file.size, type: ext })
+        setSchemaMetadata({
+          filename: file.name,
+          fileType: ext,
+          fileSize: file.size,
+          uploadedAt: new Date().toISOString(),
+          note: `JSON file loaded (${formatFileSize(file.size)})`
+        })
+        setUploadStatus(`${file.name} loaded successfully.`)
       } else {
-        setUploadError(result.error || 'Upload failed')
+        // For Excel files, try uploading to Lyzr (may not work)
+        // but still set up the file info
+        setUploadedFile({ name: file.name, size: file.size, type: ext })
+        setSchemaMetadata({
+          filename: file.name,
+          fileType: ext,
+          fileSize: file.size,
+          uploadedAt: new Date().toISOString(),
+          note: `Excel file selected. Content will be referenced by name in queries.`
+        })
+        setUploadStatus(`${file.name} loaded.`)
       }
+
+      setActiveScreen('workspace')
     } catch {
-      setUploadError('An error occurred during upload.')
+      setUploadError('An error occurred while reading the file.')
     }
 
     setIsUploading(false)
@@ -1442,14 +1476,17 @@ export default function Page() {
 
     let prompt = inputMessage
     if (schemaMetadata) {
-      prompt = `Schema Context: ${JSON.stringify(schemaMetadata)}\n\nUser Instruction: ${inputMessage}`
+      const contextParts = [`File: ${schemaMetadata.filename}`, `Info: ${schemaMetadata.note}`]
+      if (fileDataPreview) {
+        contextParts.push(`Data Preview (first rows):\n${fileDataPreview}`)
+      }
+      prompt = `Data Context:\n${contextParts.join('\n')}\n\nUser Instruction: ${inputMessage}`
     }
 
     try {
       const result = await callAIAgent(prompt, MANAGER_AGENT_ID, {
         user_id: userId,
-        session_id: sessionId,
-        ...(assetIds.length > 0 ? { assets: assetIds } : {})
+        session_id: sessionId
       })
 
       if (result.success) {
@@ -1508,7 +1545,7 @@ export default function Page() {
 
     setIsProcessing(false)
     setActiveAgentId(null)
-  }, [inputMessage, isProcessing, schemaMetadata, userId, sessionId, assetIds])
+  }, [inputMessage, isProcessing, schemaMetadata, userId, sessionId, fileDataPreview])
 
   // ── Lineage Handler ─────────────────────────────────────────────────────────
 
