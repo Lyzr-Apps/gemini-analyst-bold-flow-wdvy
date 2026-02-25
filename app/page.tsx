@@ -1351,6 +1351,7 @@ export default function Page() {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [uploadStatus, setUploadStatus] = useState('')
+  const [assetIds, setAssetIds] = useState<string[]>([])
 
   // Chat
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -1408,6 +1409,9 @@ export default function Page() {
           uploadedAt: new Date().toISOString(),
           note: 'File uploaded successfully. Schema will be analyzed on first query.'
         })
+        if (Array.isArray(result.asset_ids) && result.asset_ids.length > 0) {
+          setAssetIds(result.asset_ids)
+        }
         setUploadStatus(`${file.name} uploaded successfully.`)
         setActiveScreen('workspace')
       } else {
@@ -1444,7 +1448,8 @@ export default function Page() {
     try {
       const result = await callAIAgent(prompt, MANAGER_AGENT_ID, {
         user_id: userId,
-        session_id: sessionId
+        session_id: sessionId,
+        ...(assetIds.length > 0 ? { assets: assetIds } : {})
       })
 
       if (result.success) {
@@ -1503,7 +1508,7 @@ export default function Page() {
 
     setIsProcessing(false)
     setActiveAgentId(null)
-  }, [inputMessage, isProcessing, schemaMetadata, userId, sessionId])
+  }, [inputMessage, isProcessing, schemaMetadata, userId, sessionId, assetIds])
 
   // ── Lineage Handler ─────────────────────────────────────────────────────────
 
